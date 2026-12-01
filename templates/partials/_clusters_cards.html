@@ -1,0 +1,14 @@
+<div class="row g-3 my-2">
+  {% for card in cards %}
+  <div class="col-md-6 col-xl-4">
+    <article class="cluster-card" style="--cor: {{ card.cor }};">
+      <div class="cluster-titulo">
+        <span class="cluster-dot" aria-hidden="true"></span>
+        <span>{{ card.rotulo }}</span>
+      </div>
+      <h3 class="h6 mb-2">{{ card.nome }}</h3>
+      <p class="mb-0">{{ card.descricao }}</p>
+    </article>
+  </div>
+  {% endfor %}
+</div>

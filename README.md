@@ -72,3 +72,56 @@ projeto1/
 - **Critério de Outliers (Tukey):** Limites definidos por $Q_1 - 1{,}5 \times \text{IQR}$ e $Q_3 + 1{,}5 \times \text{IQR}$.
 - **Coeficiente de Variação (CV):** Expresso em percentual com `ddof=1`.
 - **Fonte única de dados limpos:** Todas as análises consomem `load_clean(team=None)` em `app/data_loader.py` a partir de `data/processed/jogos_limpo.csv`.
+
+---
+
+# Projeto 2 — Clustering (UFAPE 2026.2)
+
+O mesmo sistema é o relatório de clustering de **Boston Celtics** e **New Orleans Pelicans**, e da liga inteira na Parte 3. Não há PDF separado: cada seção mostra a tabela ou o gráfico e a interpretação.
+
+Flask foi mantido porque o enunciado pede um sistema navegável em Python, com o cálculo no servidor e o gráfico Plotly no navegador. O relatório inteiro cabe em rotas, templates e funções, sem um segundo framework.
+
+## Quem fez o quê
+
+| Pessoa | Entrega |
+|---|---|
+| Pessoa 1 | Dados, formatação, esqueleto das rotas e da teoria |
+| Pessoa 2 | Cinco algoritmos, métricas, perfis dos clusters e justificativas |
+| Pessoa 3 | Gráficos interativos em `core/charts.py` |
+| Pessoa 4 | Páginas `/parte1`, `/parte2`, `/comparacao` e `/parte3`, textos, testes de rota, este README e o `Procfile` |
+
+## Execução local (comando único)
+
+Windows (cmd):
+
+```bat
+python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt && python main.py
+```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt; python main.py
+```
+
+Linux e macOS:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && python main.py
+```
+
+Abra `http://127.0.0.1:5000`. O clustering está em `/parte1`, `/parte2`, `/comparacao` e `/parte3`.
+
+Testes:
+
+```bash
+python -m pytest
+```
+
+## Publicação
+
+O `Procfile` sobe o app com `gunicorn main:app --timeout 120`. O objeto Flask está em `main.py`.
+
+No [Render](https://render.com): **New → Web Service**, repositório desta pasta, branch `main`, ambiente Python, build `pip install -r requirements.txt`, start `gunicorn main:app --timeout 120`, instância Free. O plano gratuito adormece após 15 minutos sem acesso e leva cerca de um minuto para acordar: abra o link alguns minutos antes da avaliação.
+
+Link público: ainda depende da conta do grupo no Render. Quando o serviço existir, cole a URL `onrender.com` aqui e no Classroom.

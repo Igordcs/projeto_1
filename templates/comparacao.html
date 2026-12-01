@@ -1,9 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Comparação de Algoritmos | NBA Analytics{% endblock %}
+{% block title %}Comparação dos algoritmos | NBA Analytics{% endblock %}
 {% block topbar_controls %}<span class="team-pill neutral">Clustering · Comparação</span>{% endblock %}
 {% block content %}
-<section class="secao">
-  <h2>Comparação dos Algoritmos</h2>
-  <div class="alert alert-info mb-0">Em construção.</div>
-</section>
+{% include "partials/_controles.html" %}
+<nav class="mb-3 small" aria-label="Seções da comparação">
+  {% for s in secoes %}
+  <a class="me-3" href="#{{ s.id }}">{{ s.titulo }}</a>
+  {% endfor %}
+</nav>
+{% for s in secoes %}
+  {% include "partials/_secao.html" %}
+{% endfor %}
 {% endblock %}

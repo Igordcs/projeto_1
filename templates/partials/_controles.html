@@ -1,0 +1,93 @@
+<form method="get" class="controles" action="{{ request.path }}" style="position: sticky; top: 0.75rem; z-index: 30;">
+  <div class="row g-2 align-items-end">
+    {% if controles.show_time %}
+    <div class="col-6 col-md-4 col-xl-2">
+      <label for="ctrl-time">Time</label>
+      <select class="form-select form-select-sm" id="ctrl-time" name="time" onchange="this.form.submit()">
+        {% for opt in controles.opcoes_time %}
+        <option value="{{ opt }}" {% if opt == controles.time %}selected{% endif %}>
+          {{ 'Ambos os times' if opt == 'Ambos' else opt }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    {% if controles.show_visao %}
+    <div class="col-6 col-md-4 col-xl-2">
+      <label for="ctrl-visao">Visão</label>
+      <select class="form-select form-select-sm" id="ctrl-visao" name="visao" onchange="this.form.submit()">
+        <option value="times" {% if controles.visao == 'times' %}selected{% endif %}>Por time (30 médias)</option>
+        <option value="jogos" {% if controles.visao == 'jogos' %}selected{% endif %}>Por jogo (2.238 jogos)</option>
+      </select>
+    </div>
+    {% endif %}
+
+    {% if controles.show_algo %}
+    <div class="col-6 col-md-4 col-xl-3">
+      <label for="ctrl-algo">Algoritmo</label>
+      <select class="form-select form-select-sm" id="ctrl-algo" name="algo" onchange="this.form.submit()">
+        {% for chave, rotulo in controles.opcoes_algo %}
+        <option value="{{ chave }}" {% if chave == controles.algo %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    {% if controles.show_k %}
+    <div class="col-6 col-md-3 col-xl-2">
+      <label for="ctrl-k">K</label>
+      <select class="form-select form-select-sm" id="ctrl-k" name="k" onchange="this.form.submit()">
+        {% for k in controles.opcoes_k %}
+        <option value="{{ k }}" {% if k == controles.k %}selected{% endif %}>K = {{ k }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% else %}
+    <input type="hidden" name="k" value="{{ controles.k }}">
+    {% endif %}
+
+    {% if controles.show_dbscan %}
+    <div class="col-6 col-md-3 col-xl-2">
+      <label for="ctrl-eps">eps</label>
+      <input class="form-control form-control-sm" id="ctrl-eps" name="eps" type="number" min="0.3" max="4" step="0.1" value="{{ controles.eps }}" onchange="this.form.submit()">
+    </div>
+    <div class="col-6 col-md-3 col-xl-2">
+      <label for="ctrl-ms">min_samples</label>
+      <input class="form-control form-control-sm" id="ctrl-ms" name="min_samples" type="number" min="2" max="20" step="1" value="{{ controles.min_samples }}" onchange="this.form.submit()">
+    </div>
+    {% endif %}
+
+    {% if controles.show_xy %}
+    <div class="col-6 col-md-3 col-xl-2">
+      <label for="ctrl-x">Eixo X</label>
+      <select class="form-select form-select-sm" id="ctrl-x" name="x" onchange="this.form.submit()">
+        {% for chave, rotulo in controles.opcoes_var %}
+        <option value="{{ chave }}" {% if chave == controles.x %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-xl-2">
+      <label for="ctrl-y">Eixo Y</label>
+      <select class="form-select form-select-sm" id="ctrl-y" name="y" onchange="this.form.submit()">
+        {% for chave, rotulo in controles.opcoes_var %}
+        <option value="{{ chave }}" {% if chave == controles.y %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <label for="ctrl-var">Boxplot e histograma</label>
+      <select class="form-select form-select-sm" id="ctrl-var" name="var" onchange="this.form.submit()">
+        {% for chave, rotulo in controles.opcoes_var %}
+        <option value="{{ chave }}" {% if chave == controles.var %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div class="col-auto">
+      <button type="submit" class="btn btn-sm btn-primary">Atualizar</button>
+    </div>
+  </div>
+  <p class="small text-muted mb-0 mt-2">{{ controles.resumo }}</p>
+</form>

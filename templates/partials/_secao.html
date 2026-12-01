@@ -1,0 +1,12 @@
+<section class="secao" id="{{ s.id }}">
+  <h2>{{ s.titulo }}</h2>
+  {% if s.resultados %}
+  <div class="resultados">{{ s.resultados | safe }}</div>
+  {% endif %}
+  {% if s.interpretacao %}
+  <div class="interpretacao">
+    <h3 class="h6">Interpretação</h3>
+    {{ s.interpretacao | safe }}
+  </div>
+  {% endif %}
+</section>
