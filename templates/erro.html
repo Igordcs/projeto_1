@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Erro {{ status_code }} — NBA Analytics{% endblock %}
+{% block topbar_controls %}{% endblock %}
+{% block content %}
+<section class="secao text-center py-5">
+  <h2 class="mb-2">Erro {{ status_code }}</h2>
+  <p class="text-muted mb-4">{{ message }}</p>
+  <div class="d-flex justify-content-center gap-2 flex-wrap">
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Voltar ao início</a>
+    <a href="{{ url_for('clustering.index') }}" class="btn btn-outline-secondary">Ir para Clustering</a>
+  </div>
+</section>
+{% endblock %}

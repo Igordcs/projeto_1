@@ -1,0 +1,184 @@
+/* Estilos padronizados do módulo de clustering */
+
+/* Compatibilidade entre Bootstrap 5 e o layout lateral */
+.sidebar .nav-link {
+  color: #cbd5e1;
+  padding: 0.52rem 0.75rem;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link:focus {
+  background-color: var(--bg-sidebar-hover);
+  color: #ffffff;
+}
+
+.sidebar .nav-link.active {
+  background-color: var(--celtics-green);
+  color: #ffffff;
+}
+
+/* Blocos de seção do relatório */
+.secao {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.secao > h2,
+.secao > h3 {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.85rem;
+  letter-spacing: -0.015em;
+}
+
+/* Parte (a): resultados — tabelas e gráficos */
+.resultados {
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Parte (b): interpretação textual crítica */
+.interpretacao {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #0072B2;
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+  color: #1e293b;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.interpretacao h4,
+.interpretacao h5 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+.interpretacao p:last-child,
+.interpretacao ul:last-child {
+  margin-bottom: 0;
+}
+
+/* Cartões de cluster com cor dinâmica via style="--cor: #0072B2" */
+.cluster-card {
+  --cor: #0072B2;
+  background: #ffffff;
+  background: color-mix(in srgb, var(--cor) 7%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--cor) 30%, #e2e8f0);
+  border-left: 5px solid var(--cor);
+  border-radius: 0.65rem;
+  padding: 1.05rem 1.2rem;
+  height: 100%;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.cluster-card .cluster-titulo {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cluster-card .cluster-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background-color: var(--cor);
+  flex-shrink: 0;
+}
+
+/* Barra de controles interativos */
+.controles {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #0072B2;
+  border-radius: 0.65rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.controles label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.25rem;
+}
+
+/* Tabelas padronizadas geradas por core/formatting.py */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabela-padrao {
+  font-size: 0.88rem;
+  margin-bottom: 0.25rem;
+  vertical-align: middle;
+}
+
+.tabela-padrao thead th {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+  border-bottom: 2px solid #cbd5e1;
+  white-space: nowrap;
+}
+
+.tabela-padrao caption {
+  caption-side: top;
+  font-weight: 600;
+  color: #475569;
+  font-size: 0.86rem;
+  padding-bottom: 0.4rem;
+}
+
+/* Rodapé institucional */
+.site-footer {
+  margin-top: auto;
+  padding: 1rem 2.25rem;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* Botão de menu mobile para a sidebar */
+.sidebar-mobile-toggle {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  #sidebarNav.collapse {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .secao {
+    padding: 1.1rem 1rem;
+  }
+  .site-footer {
+    padding: 0.85rem 1rem;
+  }
+  .sidebar-mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  #sidebarNav.collapse.show {
+    display: flex;
+  }
+}
