@@ -30,6 +30,8 @@ def create_app() -> Flask:
     from routes.main import main_bp as clustering_bp
     from routes.main import teoria as clustering_teoria
     from routes.main import teoria_index as clustering_teoria_index
+    from routes.fs_main import fs_main_bp
+    from routes.fs_analysis import fs_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(parte1_bp)
@@ -38,6 +40,8 @@ def create_app() -> Flask:
     app.register_blueprint(parte4_bp)
     app.register_blueprint(clustering_bp)
     app.register_blueprint(analysis_bp)
+    app.register_blueprint(fs_main_bp)
+    app.register_blueprint(fs_bp)
 
     app.add_url_rule(
         "/teoria", endpoint="main.teoria_index", view_func=clustering_teoria_index

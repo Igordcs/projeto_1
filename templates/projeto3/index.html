@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Projeto 3 — Seleção de Variáveis | NBA Analytics{% endblock %}
+{% block topbar_controls %}<span class="team-pill neutral">Seleção de variáveis · Início</span>{% endblock %}
+{% block content %}
+
+<section class="secao" id="apresentacao">
+  <h2>Projeto 3 — Seleção de variáveis independentes</h2>
+  <p class="mb-2">
+    Laboratório de Ciência de Dados · UFAPE 2026.2 · Prof. Ryan Azevedo<br>
+    Times do grupo: <strong>Boston Celtics</strong> ({{ n_bos }} jogos) e <strong>New Orleans Pelicans</strong> ({{ n_nop }} jogos)<br>
+    Integrantes: [NOME 1] · [NOME 2] · [NOME 3] · [NOME 4]
+  </p>
+  <div class="interpretacao">
+    <h3 class="h6">O problema</h3>
+    <p>
+      Antes de treinar qualquer modelo de previsão, precisamos decidir <strong>quais variáveis independentes (X)</strong>
+      usar para explicar ou prever uma <strong>variável alvo (y)</strong>. Se o gestor quer prever os pontos de um time,
+      PTS é o alvo; se quer prever assistências, o alvo passa a ser AST e o conjunto de variáveis independentes muda.
+      E, mesmo para o mesmo alvo, as variáveis relevantes podem ser diferentes para times diferentes.
+    </p>
+    <p>
+      Neste sistema o usuário escolhe o <strong>time</strong> e a <strong>variável alvo</strong>, e cada técnica de seleção
+      mostra o seu ranking das variáveis independentes (Top 3, Top 5 e Top 10). Um <strong>ranking híbrido</strong> junta
+      as técnicas escolhidas, e a página de qualidade mostra quais variáveis foram problemáticas e como foram tratadas.
+    </p>
+    <p>
+      Continuidade com os projetos anteriores: o Projeto 1 descreveu as variáveis (estatística descritiva, outliers,
+      assimetria); o Projeto 2 agrupou os jogos por perfil (clustering); o Projeto 3 responde quais variáveis
+      explicam ou preveem um alvo escolhido.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="dados">
+  <h2>Os dados</h2>
+  <div class="resultados">
+    <p class="mb-2">
+      Base: {{ n_total }} jogos de {{ n_teams }} times na temporada regular 2025-26 ({{ data_ini }} a {{ data_fim }}),
+      um jogo por linha, sem valores ausentes. O seletor de time das páginas do Projeto 3 oferece os {{ n_teams }} times,
+      com Boston Celtics e New Orleans Pelicans em primeiro lugar.
+    </p>
+    {{ tabela_medias | safe }}
+  </div>
+  <div class="interpretacao">
+    <h3 class="h6">Interpretação</h3>
+    <p>
+      A tabela situa os dois times do grupo em relação à média da liga nas variáveis que mais aparecem como alvo.
+      Ela serve de referência para ler os rankings: uma variável só pode explicar o alvo se variar de um jogo para outro,
+      e o quanto ela varia depende do time — por isso a seleção é feita time a time.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="alvos">
+  <h2>Variáveis alvo e candidatas</h2>
+  <div class="resultados">
+    <p class="mb-2">{{ n_targets }} alvos disponíveis:</p>
+    <p class="mb-3">
+      {% for code, label in targets %}<span class="badge text-bg-light border me-1 mb-1">{{ code }} — {{ label }}</span>{% endfor %}
+    </p>
+    <p class="mb-0">
+      {{ n_candidates }} variáveis candidatas: as estatísticas do jogo (arremessos, aproveitamentos, rebotes, assistências,
+      roubos, tocos, erros, faltas, pontos, minutos) e duas derivadas, <strong>HOME</strong> (jogo em casa) e
+      <strong>REST_DAYS</strong> (dias de descanso). O alvo nunca é candidato de si mesmo. Há dois modos de análise:
+      <strong>explicativo</strong> (estatísticas do mesmo jogo) e <strong>preditivo</strong> (médias dos jogos anteriores,
+      como na Figura 1 do enunciado: "prever os pontos do próximo jogo").
+    </p>
+  </div>
+  <div class="interpretacao">
+    <h3 class="h6">Observação sobre o enunciado</h3>
+    <p>
+      O exemplo do PDF cita PLUS_MINUS, que não existe no nosso CSV. As demais variáveis do exemplo (FGM, FGA, FG_PCT,
+      FG3M, FG3A, REB, AST, STL, BLK, TOV) estão entre as candidatas. As regras usadas para tirar variáveis que
+      "explicam o alvo por construção" (vazamento) estão na <a href="{{ url_for('fs_main.metodologia') }}#vazamento">metodologia</a>.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="tecnicas">
+  <h2>As técnicas de seleção</h2>
+  <div class="resultados">{{ tabela_metodos | safe }}</div>
+  <div class="interpretacao">
+    <h3 class="h6">Por que várias técnicas</h3>
+    <p>
+      O enunciado agrupa os métodos em cinco famílias: estatísticos, baseados em correlação, seleção estatística de
+      modelos, Machine Learning e híbridos. Cada técnica é um módulo independente do sistema e usa um critério diferente
+      (relação linear, relação monotônica, significância na regressão múltipla, multicolinearidade, dependência não linear,
+      importância em árvores, queda de desempenho ao embaralhar a variável, regularização L1). Não existe uma única técnica
+      capaz de encontrar as melhores variáveis: por isso o ranking híbrido procura as variáveis que aparecem
+      consistentemente entre as primeiras posições. Permutation Importance é a técnica extra escolhida pelo grupo,
+      como no exemplo de comparação do enunciado.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="navegacao">
+  <h2>Como navegar</h2>
+  <div class="row g-3">
+    {% set paginas = [
+      ('fs.selecao', 'Seleção por técnica', 'Ranking de cada técnica, Top 3/5/10 e a tabela de critérios.'),
+      ('fs.hibrido', 'Ranking híbrido', 'Combina as técnicas escolhidas e mostra as variáveis consistentes.'),
+      ('fs.qualidade', 'Qualidade dos dados', 'Variáveis problemáticas, os 12 itens do "Sempre verifique" e o tratamento.'),
+      ('fs.comparacao_times', 'Celtics × Pelicans', 'O mesmo alvo com variáveis diferentes para times diferentes.'),
+      ('fs.relatorio', 'Relatório técnico', 'Critérios matemáticos, resultados e limitações.'),
+      ('fs_main.metodologia', 'Metodologia', 'Decisões do grupo e justificativas.'),
+    ] %}
+    {% for endpoint, titulo, desc in paginas %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <a class="text-decoration-none" href="{{ url_for(endpoint) }}">
+        <div class="cluster-card" style="--cor: #0072B2">
+          <div class="cluster-titulo"><span class="cluster-dot"></span>{{ titulo }}</div>
+          <div class="small text-secondary">{{ desc }}</div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
