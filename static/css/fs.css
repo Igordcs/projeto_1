@@ -1,0 +1,69 @@
+/* Projeto 3 — Seleção de variáveis: apenas as classes novas.
+   As classes compartilhadas (.secao, .resultados, .interpretacao, .tabela-padrao, .controles)
+   continuam em static/css/style.css e não são redefinidas aqui. */
+
+/* Tabela de critérios de cada técnica (o que faz uma variável ser Top 1, Top 5...) */
+.criterios {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #009E73;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.criterios .tabela-padrao {
+  margin-bottom: 0;
+  background: transparent;
+}
+
+.criterios .criterios-titulo {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.4rem;
+}
+
+/* Selo de posição no ranking: Top 3 / Top 5 / Top 10 */
+.badge-top {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge-top.top-3 {
+  background: #1a9850;
+  color: #ffffff;
+}
+
+.badge-top.top-5 {
+  background: #91cf60;
+  color: #0f172a;
+}
+
+.badge-top.top-10 {
+  background: #fee08b;
+  color: #0f172a;
+  border-color: #e9c46a;
+}
+
+/* Variável redundante, inadequada ou problemática */
+.alerta-problema {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-left: 4px solid #d73027;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  color: #431407;
+  font-size: 0.92rem;
+}
+
+.alerta-problema strong {
+  color: #9a3412;
+}

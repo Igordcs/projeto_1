@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Metodologia — Seleção de Variáveis | NBA Analytics{% endblock %}
+{% block topbar_controls %}<span class="team-pill neutral">Seleção de variáveis · Metodologia</span>{% endblock %}
+{% block content %}
+
+<nav class="mb-3 small" aria-label="Seções da metodologia">
+  <a class="me-3" href="#unidade">1. Unidade de análise</a>
+  <a class="me-3" href="#alvos">2. Alvos</a>
+  <a class="me-3" href="#candidatas">3. Candidatas</a>
+  <a class="me-3" href="#modos">4. Modos</a>
+  <a class="me-3" href="#vazamento">5. Tratamento</a>
+  <a class="me-3" href="#padronizacao">6. Padronização</a>
+  <a class="me-3" href="#validacao">7. Validação</a>
+  <a class="me-3" href="#formatacao">8. Formatação</a>
+  <a class="me-3" href="#selecao-x-reducao">9. Seleção × redução</a>
+</nav>
+
+<section class="secao" id="unidade">
+  <h2>1. Unidade de análise: os jogos de um time</h2>
+  <div class="interpretacao">
+    <p>
+      Cada análise usa os jogos de <strong>um único time</strong> (cerca de 74 a 76 observações). O enunciado observa que as
+      variáveis independentes são diferentes para times distintos, mesmo para o mesmo alvo; misturar times confundiria
+      diferenças de estilo entre equipes com a relação entre as variáveis dentro de um time. O seletor oferece os 30 times,
+      mas Boston Celtics e New Orleans Pelicans aparecem primeiro e são o foco das interpretações.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="alvos">
+  <h2>2. Variáveis alvo</h2>
+  <div class="interpretacao">
+    <p>
+      Os alvos são as estatísticas numéricas de contagem ou proporção que um gestor tem interesse em explicar ou prever:
+      PTS, AST, REB, OREB, DREB, FG3M, FGM, FG_PCT, FG3_PCT, FTM, STL, BLK, TOV e PF (padrão: PTS).
+      <strong>WL (vitória/derrota) não é alvo</strong>: é binária e pediria técnicas de classificação, enquanto todas as
+      técnicas do enunciado (correlação, regressão, LASSO, importância em regressão) tratam alvos contínuos.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="candidatas">
+  <h2>3. Variáveis candidatas</h2>
+  <div class="resultados">{{ tabela_candidatas | safe }}</div>
+  <div class="interpretacao">
+    <p>
+      <strong>HOME</strong> (1 = jogo em casa, a partir de "vs." no MATCHUP) e <strong>REST_DAYS</strong> (dias desde o jogo
+      anterior do mesmo time, limitado a 4; o primeiro jogo da temporada recebe 4) foram criadas porque são fatores
+      conhecidos antes do jogo que podem influenciar o desempenho.
+    </p>
+    <p>
+      <strong>Nunca são candidatas:</strong> Team_ID, Game_ID, GAME_DATE, MATCHUP e TEAM_NAME (identificadores ou texto);
+      W, L e W_PCT (acumulados da temporada que já incluem o resultado do próprio jogo); e WL, porque o resultado é decidido
+      pelos próprios pontos — usá-lo como explicação seria vazamento.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="modos">
+  <h2>4. Dois modos de análise</h2>
+  <div class="interpretacao">
+    <p><strong>{{ modes['mesmo_jogo'] }}</strong> (padrão): X e y vêm do mesmo jogo. Responde "o que acompanha um jogo com
+      muitos pontos (ou assistências, rebotes...)?". É útil para entender o jogo, mas não serve para prever, porque X só
+      é conhecido depois que o jogo acaba.</p>
+    <p><strong>{{ modes['proximo_jogo'] }}</strong>: como na Figura 1 do enunciado ("prever pontos do próximo jogo"). Cada
+      estatística vira a média móvel dos $w$ jogos anteriores do time, calculada sem usar o jogo atual:</p>
+    $$\bar{x}^{(w)}_{t} = \frac{1}{w}\sum_{j=1}^{w} x_{t-j}, \qquad w \in \{ {{- windows | join(', ') -}} \}$$
+    <p>
+      No código isso é <code>shift(1)</code> antes do <code>rolling(w)</code>, dentro de cada time e em ordem de data. As
+      primeiras $w$ partidas do time são descartadas (não têm histórico suficiente); HOME e REST_DAYS entram com o valor do
+      próprio jogo, porque são conhecidos antes dele; a média móvel do próprio alvo também é candidata. Exemplo:
+      Boston Celtics com janela 5 fica com {{ ex_pred_obs }} observações.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="vazamento">
+  <h2>5. Tratamento antes da seleção</h2>
+  <p>
+    O tratamento é aplicado sempre nesta ordem e pode ser desligado nas páginas de resultados (parâmetro
+    <code>tratamento=0</code>) só para demonstrar o efeito. As técnicas recebem as candidatas que sobraram.
+  </p>
+
+  <h3 class="h5 mt-4">5.1 Vazamento de dados (data leakage)</h3>
+  <div class="resultados">{{ tabela_identidades | safe }}</div>
+  <div class="interpretacao">
+    <p>
+      Várias estatísticas do CSV são <strong>definidas</strong> a partir de outras. A pontuação, por exemplo, é
+      $PTS = 2\cdot FGM + FG3M + FTM$ (cada cesta de quadra vale 2, a de 3 vale um ponto a mais e cada lance livre vale 1),
+      e os rebotes são $REB = OREB + DREB$. A tabela acima confirma que essas identidades valem em todos os jogos.
+      Se FGM, FG3M e FTM fossem candidatas para explicar PTS, qualquer técnica as colocaria no topo, mas isso seria uma
+      falsa descoberta: elas explicam o alvo por construção, não por um padrão de jogo. Por isso, no modo explicativo,
+      as candidatas que compõem o alvo são removidas:
+    </p>
+  </div>
+  <div class="resultados mt-3">{{ tabela_vazamento | safe }}</div>
+  <div class="interpretacao">
+    <p>
+      No modo preditivo não há esse vazamento: todas as candidatas são médias de jogos anteriores. Também não se usa
+      embaralhamento na validação, o que seria vazamento temporal (ver seção 7).
+    </p>
+  </div>
+
+  <h3 class="h5 mt-4">5.2 Redundância exata</h3>
+  <div class="interpretacao">
+    <p>
+      Se REB, OREB e DREB estiverem todas entre as candidatas (alvos que não são de rebote), OREB e DREB são removidas,
+      porque $REB = OREB + DREB$ é uma colinearidade perfeita: a matriz $X^\top X$ fica singular e a regressão (p-value, VIF)
+      não consegue separar o efeito de cada uma. REB fica, por resumir as duas parcelas.
+    </p>
+  </div>
+
+  <h3 class="h5 mt-4">5.3 Baixa variabilidade</h3>
+  <div class="resultados">{{ tabela_baixa_var | safe }}</div>
+  <div class="interpretacao">
+    <p>
+      Uma candidata é removida quando o seu valor mais frequente aparece em mais de {{ lowvar_pct }}% das linhas: quase
+      constante, ela não ajuda a distinguir um jogo de outro. É o caso de MIN, que só sai de 240 nos jogos com prorrogação.
+    </p>
+  </div>
+
+  <h3 class="h5 mt-4">5.4 Variáveis quase duplicadas</h3>
+  <div class="resultados">{{ tabela_duplicadas | safe }}</div>
+  <div class="interpretacao">
+    <p>
+      Para cada par de candidatas com $|r| \ge$ {{ dup_thr }}, a de menor $|r|$ com o alvo é removida. Duas variáveis quase
+      idênticas carregam a mesma informação e dividiriam a importância entre si (Random Forest) ou inflariam os erros
+      padrão (regressão). O caso típico é lances livres convertidos × tentados.
+    </p>
+  </div>
+
+  <h3 class="h5 mt-4">5.5 O que não é removido</h3>
+  <div class="interpretacao">
+    <ul>
+      <li><strong>Outliers</strong> são jogos reais (prorrogações, atuações excepcionais): são contados pela regra de
+        $1{,}5 \times IQR$ e mostrados na página de qualidade, e os métodos robustos (Spearman, MI, Random Forest) são
+        comparados aos lineares.</li>
+      <li><strong>Assimetria</strong> é reportada pelo coeficiente de assimetria, sem transformar as variáveis (as técnicas
+        não lineares e baseadas em postos não exigem normalidade).</li>
+      <li><strong>Multicolinearidade restante</strong> (por exemplo, FGA × FG_PCT) não é removida no tratamento: mostrá-la
+        é o papel da técnica VIF.</li>
+      <li><strong>Variáveis aparentemente irrelevantes</strong> ($|r|$ e $|\rho|$ com o alvo menores que {{ irr_thr }})
+        continuam candidatas, porque podem ter relação não linear que só MI e Random Forest detectam.</li>
+    </ul>
+  </div>
+
+  <h3 class="h5 mt-4">5.6 Exemplo real</h3>
+  <div class="resultados">
+    <p class="mb-2">Boston Celtics, alvo PTS, modo explicativo: {{ ex_antes }} candidatas antes do tratamento e {{ ex_depois }} depois.</p>
+    {{ tabela_exemplo | safe }}
+    <p class="mb-2 mt-3">Mesmo time e alvo no modo preditivo (janela 5): {{ ex_pred_antes }} candidatas antes e {{ ex_pred_depois }} depois.</p>
+    {{ tabela_exemplo_pred | safe }}
+  </div>
+</section>
+
+<section class="secao" id="padronizacao">
+  <h2>6. Escalas diferentes e padronização</h2>
+  <div class="interpretacao">
+    <p>
+      As candidatas têm escalas muito diferentes (aproveitamentos entre 0 e 1, arremessos tentados perto de 90 por jogo).
+      LASSO, a regressão do teste de p-value e o VIF usam a padronização z-score
+      $z = \dfrac{x - \bar{x}}{s}$, para que os coeficientes sejam comparáveis e a penalização do LASSO trate todas as
+      variáveis igualmente. Correlações (Pearson, Spearman), Informação Mútua e árvores não dependem da escala.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="validacao">
+  <h2>7. Validação cronológica e reprodutibilidade</h2>
+  <div class="interpretacao">
+    <p>
+      Sempre que uma técnica precisa medir desempenho fora da amostra (LASSO, Random Forest, Permutation, avaliação dos
+      subconjuntos), usamos <code>TimeSeriesSplit(n_splits=5)</code>: o modelo é treinado com jogos anteriores e avaliado
+      nos jogos seguintes. Embaralhar os jogos colocaria partidas futuras no treino, o que é vazamento temporal e deixa o
+      desempenho otimista. Todo procedimento aleatório usa <code>random_state = 42</code>, como no Projeto 2.
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="formatacao">
+  <h2>8. Formatação das tabelas</h2>
+  <div class="interpretacao">
+    <p>
+      Todas as tabelas do Projeto 3 usam <strong>3 casas decimais</strong> com vírgula decimal, e p-valores menores que
+      0,001 aparecem como "&lt; 0,001". As páginas dos Projetos 1 e 2 continuam com 2 casas. A diferença é proposital:
+      correlações, importâncias e p-valores perdem informação com 2 casas (por exemplo, importâncias de 0,001 e 0,004
+      virariam ambas "0,00", e um p-valor de 0,046 viraria "0,05", no limite da significância).
+    </p>
+  </div>
+</section>
+
+<section class="secao" id="selecao-x-reducao">
+  <h2>9. Seleção de variáveis × redução de dimensionalidade</h2>
+  <div class="interpretacao">
+    <p>
+      <strong>Seleção de variáveis</strong> escolhe um subconjunto das variáveis originais: o resultado continua
+      interpretável ("assistências e aproveitamento nos arremessos explicam os pontos").
+      <strong>Redução de dimensionalidade</strong>, como o PCA, cria novas variáveis (componentes) que são combinações
+      lineares de <em>todas</em> as originais:
+    </p>
+    $$Z = XW, \qquad Z_1 = w_{11}x_1 + w_{21}x_2 + \dots + w_{p1}x_p$$
+    <p>
+      em que as colunas de $W$ são os autovetores da matriz de covariância de $X$ padronizado. O PCA não descarta nenhuma
+      variável original e as componentes não têm significado direto no basquete, então ele <strong>não seleciona</strong>
+      variáveis. No Projeto 2 o PCA foi usado só para desenhar os clusters em duas dimensões. Aqui o objetivo é dizer ao
+      gestor quais estatísticas observar, por isso usamos seleção.
+    </p>
+    <p class="mb-0">
+      Também não existe uma única técnica capaz de encontrar as melhores variáveis: o resultado depende do objetivo,
+      dos dados, do algoritmo e do critério de avaliação. Por isso o sistema mostra cada técnica separadamente e um
+      ranking híbrido com as variáveis que aparecem de forma consistente.
+    </p>
+  </div>
+</section>
+{% endblock %}
