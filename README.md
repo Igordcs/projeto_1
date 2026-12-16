@@ -125,3 +125,53 @@ O `Procfile` sobe o app com `gunicorn main:app --timeout 120`. O objeto Flask es
 No [Render](https://render.com): **New → Web Service**, repositório desta pasta, branch `main`, ambiente Python, build `pip install -r requirements.txt`, start `gunicorn main:app --timeout 120`, instância Free. O plano gratuito adormece após 15 minutos sem acesso e leva cerca de um minuto para acordar: abra o link alguns minutos antes da avaliação.
 
 Link público: ainda depende da conta do grupo no Render. Quando o serviço existir, cole a URL `onrender.com` aqui e no Classroom.
+
+---
+
+# Projeto 3 — Seleção de Variáveis (UFAPE 2026.2)
+
+O módulo de **Seleção de Variáveis Independentes (Feature Selection)** foi acrescentado ao mesmo sistema Flask, preservando integralmente os Projetos 1 e 2. O usuário escolhe o **time** (com foco em **Boston Celtics** e **New Orleans Pelicans**, além dos demais 28 times da NBA), a **variável alvo**, o **modo** (explicativo do mesmo jogo ou preditivo com média móvel dos jogos anteriores), o **tratamento prévio** e as **técnicas**, visualizando tabelas padronizadas (3 casas decimais), gráficos Plotly interativos e interpretação crítica.
+
+## Quem fez o quê
+
+| Pessoa | Entrega |
+|---|---|
+| Pessoa 1 | Base do Projeto 3 (`core/fs_data.py`, `core/fs_preprocess.py`, `core/fs_formatting.py`, `selection/base.py`, `selection/__init__.py`, `routes/fs_main.py`, `static/css/fs.css`, páginas `/projeto3/` e `/projeto3/metodologia`, registro em `app/__init__.py` e menu em `app/templates/base.html`) |
+| Pessoa 2 | Técnicas estatísticas (`selection/pearson.py`, `selection/spearman.py`, `selection/pvalue.py`, `selection/vif.py`), gráficos interativos (`core/fs_charts.py`) e galeria (`scripts/galeria_fs.py`) |
+| Pessoa 3 | Técnicas de Machine Learning (`selection/mutual_info.py`, `selection/random_forest.py`, `selection/permutation.py`, `selection/lasso.py`), ranking híbrido (`selection/hybrid.py`), avaliação cronológica e estabilidade (`selection/evaluation.py`) e relatório oficial (`docs/resultados_selecao.md`) |
+| Pessoa 4 | Páginas `/projeto3/selecao`, `/projeto3/hibrido`, `/projeto3/qualidade`, `/projeto3/comparacao-times` e `/projeto3/relatorio` (`routes/fs_analysis.py`, `templates/projeto3/*.html` e `partials/`), interpretações (`content/fs_interpretacoes.py`), testes de rota (`tests/test_fs_routes.py`) e esta seção do README |
+
+## Execução local
+
+Usa o mesmo comando único do repositório (sem dependências novas):
+
+```powershell
+pip install -r requirements.txt; python main.py
+```
+
+Abra `http://127.0.0.1:5000/projeto3/` (ou navegue pelo grupo **(vii) Seleção de Variáveis** na barra lateral).
+
+### Executar cada técnica como módulo independente
+
+```bash
+python -m selection.pearson --time "Boston Celtics" --alvo PTS
+python -m selection.spearman --time "Boston Celtics" --alvo PTS
+python -m selection.pvalue --time "Boston Celtics" --alvo PTS
+python -m selection.vif --time "Boston Celtics" --alvo PTS
+python -m selection.mutual_info --time "New Orleans Pelicans" --alvo AST
+python -m selection.random_forest --time "Boston Celtics" --alvo PTS
+python -m selection.permutation --time "Boston Celtics" --alvo PTS
+python -m selection.lasso --time "New Orleans Pelicans" --alvo AST
+python -m selection.evaluation --out docs/resultados_selecao.md
+```
+
+### Testes
+
+```bash
+python -m pytest
+```
+
+## Publicação
+
+Usa o mesmo serviço e o mesmo `Procfile` (`web: gunicorn main:app --timeout 120`). Após o deploy no Render, acesse `<link público>/projeto3/` (lembrando que o plano gratuito adormece após 15 minutos sem uso).
+
